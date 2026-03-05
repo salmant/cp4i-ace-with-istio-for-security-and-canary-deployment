@@ -1,0 +1,27 @@
+apiVersion: networking.istio.io/v1beta1
+kind: VirtualService
+metadata:
+  name: csm-api-virtualservice
+spec:
+  hosts:
+  - "*"
+  gateways:
+  - csm-api-gateway
+  http:
+  - match:
+    - uri:
+        prefix: /csmAPI/csm
+      headers:
+        X-CANARY:
+          exact: TEST
+    route:
+    - destination:
+        host: csm-api-v1-is
+        port:
+          number: 7800
+      weight: 80
+    - destination:
+        host: csm-api-v2-is
+        port:
+          number: 7800
+      weight: 20

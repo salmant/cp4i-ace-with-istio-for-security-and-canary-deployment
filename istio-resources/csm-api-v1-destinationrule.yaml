@@ -1,0 +1,6 @@
+apiVersion: networking.istio.io/v1beta1
+kind: DestinationRule
+metadata:
+  name: csm-api-v1-destinationrule
+spec:
+  host: csm-api-v1-is

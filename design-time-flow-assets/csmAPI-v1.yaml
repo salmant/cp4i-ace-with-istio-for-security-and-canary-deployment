@@ -1,0 +1,85 @@
+$integration: http://ibm.com/appconnect/integration/v2/integrationFile
+integration:
+  type: api
+  trigger-interfaces:
+    trigger-interface-1:
+      triggers:
+        retrieveCsm:
+          assembly:
+            $ref: '#/integration/assemblies/assembly-1'
+          input-context:
+            data: csm
+          output-context:
+            data: csm
+      options:
+        resources:
+          - business-object: csm
+            model:
+              $ref: '#/models/csm'
+            triggers:
+              retrieve: retrieveCsm
+      type: api-trigger
+  action-interfaces: {}
+  assemblies:
+    assembly-1:
+      assembly:
+        execute:
+          - set-variable:
+              name: Set variable
+              map:
+                $map: http://ibm.com/appconnect/map/v1
+                customSchemas:
+                  properties.`variable`:
+                    type: object
+                    properties:
+                      output:
+                        type: string
+                input:
+                  - variable: api
+                    $ref: '#/trigger/api/parameters'
+                  - variable: flowDetails
+                    $ref: '#/flowDetails'
+                mappings:
+                  - variable:
+                      mappings:
+                        - output:
+                            template: >-
+                              Hello {{$api.input}}. Welcome to the IBM Customer
+                              Success Community!
+          - response:
+              name: response-1
+              reply-maps:
+                - title: csm successfully retrieved
+                  status-code: 200
+                  map:
+                    mappings:
+                      - input:
+                          template: '{{$api.input}}'
+                      - output:
+                          template: '{{$Setvariable.variable.output}}'
+                    $map: http://ibm.com/appconnect/map/v1
+                    input:
+                      - variable: api
+                        $ref: '#/trigger/api/parameters'
+                      - variable: Setvariable
+                        $ref: '#/node-output/Set variable/response/payload'
+                      - variable: flowDetails
+                        $ref: '#/flowDetails'
+                  input: []
+  name: csmAPI
+models:
+  csm:
+    name: csm
+    properties:
+      input:
+        required: false
+        id: true
+        type: string
+      output:
+        required: false
+        id: false
+        type: string
+    plural: csm
+    description: ' '
+    operations:
+      retrieve: '#/integration/assemblies/assembly-1'
